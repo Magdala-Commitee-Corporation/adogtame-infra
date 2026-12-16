@@ -4,13 +4,15 @@
   "scripts": {
     "deploy:dev": "sst deploy --stage dev",
     "deploy:prod": "sst deploy --stage prod",
-    "db:bootstrap": "AWS_PROFILE=bier-personal tsx scripts/db-bootstrap.ts"
+    "db:bootstrap": "AWS_PROFILE=bier-personal tsx scripts/db-bootstrap.ts",
+    "logs:retention": "AWS_PROFILE=bier-personal tsx scripts/set-log-retention.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "devDependencies": {
+    "@aws-sdk/client-cloudwatch-logs": "^3.1191.0",
     "@aws-sdk/client-rds-data": "^3.1176.0",
     "@aws-sdk/client-ssm": "^3.1176.0",
     "@types/aws-lambda": "^8.10.164",
