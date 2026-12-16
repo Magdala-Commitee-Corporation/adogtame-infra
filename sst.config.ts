@@ -66,6 +66,14 @@ export default $config({
       // RNF-23: block IPs above 500 requests in 5 minutes, plus AWS managed rules.
       waf: ENABLE_WAF && isProd ? { rateLimitPerIp: 500 } : undefined,
       transform: {
+        // CloudFront caches 4xx/5xx answers for 10 s by default, keyed by path only: one user's 401/404 (for
+        // example "do the test first") was served to the next request, even of another user. TTL 0 for all.
+        cdn: (args) => {
+          args.customErrorResponses = [400, 403, 404, 405, 409, 414, 416, 429, 500, 501, 502, 503, 504].map((errorCode) => ({
+            errorCode,
+            errorCachingMinTtl: 0,
+          }));
+        },
         // RNF-23 asks for 429 instead of the default 403 on rate limiting.
         waf: (args) => {
           args.rules = $output(args.rules).apply((rules) =>
