@@ -32,6 +32,13 @@ const ENABLE_WAF = false;
 // migrations of each service.
 const DATABASE_STAGES = ["dev"];
 
+// SES identity (ADO-16). A domain identity is unique per AWS account, so the
+// `dev` stage owns it and the other stages only publish its (deterministic) ARN.
+// The account is in the SES sandbox: real delivery only to verified addresses.
+const EMAIL_DOMAIN = `adogtame.${ROOT_DOMAIN}`;
+const EMAIL_SENDER = `no-reply@${EMAIL_DOMAIN}`;
+const EMAIL_OWNER_STAGE = "dev";
+
 export default $config({
   app(input) {
     return {
@@ -107,6 +114,26 @@ export default $config({
       topics[`${publisher.toLowerCase()}EventsTopic`] = topic.arn;
     }
 
+    // Email (adog_ARCH.md §3.5): domain identity with DKIM records in Route 53.
+    let emailIdentityArn: string | $util.Output<string>;
+    if ($app.stage === EMAIL_OWNER_STAGE) {
+      const email = new sst.aws.Email("Email", { sender: EMAIL_DOMAIN, dns: sst.aws.dns() });
+      emailIdentityArn = email.nodes.identity.arn;
+    } else {
+      const account = aws.getCallerIdentityOutput();
+      emailIdentityArn = $interpolate`arn:aws:ses:us-east-1:${account.accountId}:identity/${EMAIL_DOMAIN}`;
+    }
+    new aws.ssm.Parameter("EmailSender", {
+      name: `/adogtame/${$app.stage}/email/sender`,
+      type: "String",
+      value: EMAIL_SENDER,
+    });
+    new aws.ssm.Parameter("EmailIdentityArn", {
+      name: `/adogtame/${$app.stage}/email/identity-arn`,
+      type: "String",
+      value: emailIdentityArn,
+    });
+
     const database = DATABASE_STAGES.includes($app.stage) ? createDatabase() : undefined;
 
     return {
@@ -115,6 +142,8 @@ export default $config({
       url: router.url,
       distributionId: router.distributionID,
       photosBucket: photos.name,
+      emailSender: EMAIL_SENDER,
+      emailIdentityArn,
     };
 
     function createDatabase() {

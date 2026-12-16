@@ -10,6 +10,17 @@ declare module "sst" {
       "arn": string
       "type": "sst.aws.SnsTopic"
     }
+    "Database": {
+      "clusterArn": string
+      "database": string
+      "host": string
+      "password": string
+      "port": number
+      "reader": string
+      "secretArn": string
+      "type": "sst.aws.Aurora"
+      "username": string
+    }
     "DogsEvents": {
       "arn": string
       "type": "sst.aws.SnsTopic"
@@ -17,6 +28,11 @@ declare module "sst" {
     "Edge": {
       "type": "sst.aws.Router"
       "url": string
+    }
+    "Email": {
+      "configSet": string
+      "sender": string
+      "type": "sst.aws.Email"
     }
     "Photos": {
       "name": string
