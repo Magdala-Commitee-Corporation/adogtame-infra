@@ -69,7 +69,7 @@ export default $config({
         // CloudFront caches 4xx/5xx answers for 10 s by default, keyed by path only: one user's 401/404 (for
         // example "do the test first") was served to the next request, even of another user. TTL 0 for all.
         cdn: (args) => {
-          args.customErrorResponses = [400, 403, 404, 405, 409, 414, 416, 429, 500, 501, 502, 503, 504].map((errorCode) => ({
+          args.customErrorResponses = [400, 403, 404, 405, 414, 416, 500, 501, 502, 503, 504].map((errorCode) => ({
             errorCode,
             errorCachingMinTtl: 0,
           }));
