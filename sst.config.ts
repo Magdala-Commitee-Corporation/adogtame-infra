@@ -85,7 +85,7 @@ export default $config({
 
     for (const service of SERVICES) {
       router.route(`/api/${service}`, `https://${service}-api.${base}`, {
-        rewrite: { regex: `^/api/${service}/(.*)$`, to: "/$1" },
+        rewrite: { regex: `^/api/${service}/?(.*)$`, to: "/$1" },
       });
     }
 
