@@ -12,6 +12,9 @@
  */
 
 const GITHUB_ORG = "Magdala-Commitee-Corporation";
+// GitHub puts immutable ids in the `sub` claim of new repositories
+// (`repo:<org>@<orgId>/<repo>@<repoId>:ref:...`); the plain form is kept too.
+const GITHUB_ORG_ID = "338620245";
 const OWNER_STAGE = "dev";
 const BUDGET_USD = "15";
 const ALERT_EMAIL_PARAMETER = "/adogtame/ops/alert-email";
@@ -43,10 +46,10 @@ export function createOps() {
           Condition: {
             StringEquals: { "token.actions.githubusercontent.com:aud": "sts.amazonaws.com" },
             StringLike: {
-              "token.actions.githubusercontent.com:sub": [
-                `repo:${GITHUB_ORG}/adogtame-*:ref:refs/heads/dev`,
-                `repo:${GITHUB_ORG}/adogtame-*:ref:refs/heads/main`,
-              ],
+              "token.actions.githubusercontent.com:sub": ["dev", "main"].flatMap((branch) => [
+                `repo:${GITHUB_ORG}/adogtame-*:ref:refs/heads/${branch}`,
+                `repo:${GITHUB_ORG}@${GITHUB_ORG_ID}/adogtame-*:ref:refs/heads/${branch}`,
+              ]),
             },
           },
         },
