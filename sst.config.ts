@@ -47,7 +47,7 @@ export default $config({
       protect: input?.stage === "prod",
       home: "aws",
       providers: {
-        aws: { profile: "bier-personal", region: "us-east-1" },
+        aws: { profile: process.env.CI ? undefined : "bier-personal", region: "us-east-1" },
       },
     };
   },
@@ -134,10 +134,13 @@ export default $config({
       value: emailIdentityArn,
     });
 
+    const ops = (await import("./infra/ops")).createOps();
+
     const database = DATABASE_STAGES.includes($app.stage) ? createDatabase() : undefined;
 
     return {
       ...topics,
+      ...ops,
       ...(database ? { databaseClusterArn: database.clusterArn, databaseSecretArn: database.secretArn } : {}),
       url: router.url,
       distributionId: router.distributionID,
